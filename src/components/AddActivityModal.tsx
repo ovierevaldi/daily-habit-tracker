@@ -57,7 +57,6 @@ export function AddActivityModal({ visible, initialDate, onDismiss, onSave }: Pr
           <TextInput
             mode="outlined"
             label="Nama kegiatan"
-            placeholder="Mis. belajar React Native"
             value={name}
             onChangeText={setName}
             autoFocus
@@ -88,7 +87,6 @@ export function AddActivityModal({ visible, initialDate, onDismiss, onSave }: Pr
             <TextInput
               mode="outlined"
               label="Catatan (opsional)"
-              placeholder="Mis. fokus di navigasi"
               value={note}
               onChangeText={setNote}
               multiline

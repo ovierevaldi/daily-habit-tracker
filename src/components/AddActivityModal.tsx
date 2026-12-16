@@ -5,26 +5,28 @@ import { addDays, formatShort, fromKey, toKey } from '../date';
 
 interface Props {
   visible: boolean;
+  /** Tanggal awal kegiatan baru, 'YYYY-MM-DD' (default hari ini). */
+  initialDate?: string;
   onDismiss: () => void;
   onSave: (input: { name: string; date: string; note: string }) => void;
 }
 
-export function AddActivityModal({ visible, onDismiss, onSave }: Props) {
+export function AddActivityModal({ visible, initialDate, onDismiss, onSave }: Props) {
   const theme = useTheme();
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
   const [date, setDate] = useState(() => toKey(new Date()));
   const [detailOpen, setDetailOpen] = useState(false);
 
-  // Setiap kali modal dibuka: kosongkan isian, tanggal = hari ini, Detail tertutup.
+  // Setiap kali modal dibuka: kosongkan isian, tanggal = tanggal yang dipilih, Detail tertutup.
   useEffect(() => {
     if (visible) {
       setName('');
       setNote('');
-      setDate(toKey(new Date()));
+      setDate(initialDate ?? toKey(new Date()));
       setDetailOpen(false);
     }
-  }, [visible]);
+  }, [visible, initialDate]);
 
   const todayKey = toKey(new Date());
   const canSave = name.trim().length > 0;

@@ -4,8 +4,9 @@ import { ActivityIndicator, Appbar, Card, FAB, Text, useTheme } from 'react-nati
 import { useActivities } from '../ActivitiesContext';
 import { ActivityCard } from '../components/ActivityCard';
 import { AddActivityModal } from '../components/AddActivityModal';
+import { CalendarModal } from '../components/CalendarModal';
 import { RatingBar } from '../components/RatingBar';
-import { formatLong, toKey } from '../date';
+import { formatLong, fromKey, toKey } from '../date';
 import { summarize } from '../summary';
 import { ratingColors, ratingLabels } from '../theme';
 import type { Rating } from '../types';
@@ -14,13 +15,18 @@ export function TodayScreen() {
   const theme = useTheme();
   const { activities, loaded, addActivity, rateActivity, removeActivity } = useActivities();
   const [modalOpen, setModalOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
-  const today = new Date();
-  const todayKey = toKey(today);
+  const todayKey = toKey(new Date());
+  const [selectedKey, setSelectedKey] = useState(todayKey);
+  const isToday = selectedKey === todayKey;
+  const selectedDate = fromKey(selectedKey);
+
   const todays = useMemo(
-    () => activities.filter((a) => a.date === todayKey).sort((a, b) => a.createdAt - b.createdAt),
-    [activities, todayKey],
+    () => activities.filter((a) => a.date === selectedKey).sort((a, b) => a.createdAt - b.createdAt),
+    [activities, selectedKey],
   );
+  const markedDates = useMemo(() => new Set(activities.map((a) => a.date)), [activities]);
   const summary = summarize(todays);
   const unrated = todays.length - summary.rated;
 
@@ -32,11 +38,12 @@ export function TodayScreen() {
             <View>
               <Text variant="titleLarge">GiatKu</Text>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {formatLong(today)}
+                {isToday ? 'Hari ini' : formatLong(selectedDate)}
               </Text>
             </View>
           }
         />
+        <Appbar.Action icon="calendar-month-outline" accessibilityLabel="Pilih tanggal" onPress={() => setCalendarOpen(true)} />
       </Appbar.Header>
 
       {!loaded ? (
@@ -46,7 +53,7 @@ export function TodayScreen() {
           <Card mode="contained" style={{ backgroundColor: theme.colors.secondaryContainer }}>
             <Card.Content style={styles.summary}>
               <View style={styles.summaryHeader}>
-                <Text variant="titleMedium">Penilaian hari ini</Text>
+                <Text variant="titleMedium">{isToday ? 'Penilaian hari ini' : 'Penilaian'}</Text>
                 <Text variant="bodyMedium">{todays.length} kegiatan</Text>
               </View>
               <RatingBar percent={summary.percent} height={12} />
@@ -70,7 +77,7 @@ export function TodayScreen() {
 
           {todays.length === 0 ? (
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              Belum ada kegiatan hari ini. Tekan "Tambah kegiatan" untuk mulai mencatat.
+              {isToday ? 'Belum ada kegiatan hari ini.' : 'Belum ada kegiatan di tanggal ini.'} Tekan "Tambah kegiatan" untuk mulai mencatat.
             </Text>
           ) : (
             todays.map((a) => (
@@ -87,7 +94,20 @@ export function TodayScreen() {
 
       <FAB icon="plus" label="Tambah kegiatan" style={styles.fab} onPress={() => setModalOpen(true)} />
 
-      <AddActivityModal visible={modalOpen} onDismiss={() => setModalOpen(false)} onSave={addActivity} />
+      <AddActivityModal
+        visible={modalOpen}
+        initialDate={selectedKey}
+        onDismiss={() => setModalOpen(false)}
+        onSave={addActivity}
+      />
+
+      <CalendarModal
+        visible={calendarOpen}
+        selected={selectedKey}
+        markedDates={markedDates}
+        onDismiss={() => setCalendarOpen(false)}
+        onSelect={setSelectedKey}
+      />
     </View>
   );
 }

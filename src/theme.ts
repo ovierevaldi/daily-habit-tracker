@@ -28,12 +28,10 @@ export const theme: MD3Theme = {
 
 export const ratingColors: Record<Rating, { solid: string; container: string; onContainer: string }> = {
   baik: { solid: '#1E7A45', container: '#C4EED0', onContainer: '#0B5129' },
-  netral: { solid: '#6F7976', container: '#E1E3DF', onContainer: '#2E3230' },
   buruk: { solid: '#BA1A1A', container: '#FFDAD6', onContainer: '#93000A' },
 };
 
 export const ratingLabels: Record<Rating, string> = {
   baik: 'Baik',
-  netral: 'Netral',
   buruk: 'Buruk',
 };

@@ -7,17 +7,18 @@ import type { Activity, Rating } from '../types';
 interface Props {
   activity: Activity;
   onRate: (rating: Rating) => void;
+  onEdit: () => void;
   onDelete: () => void;
 }
 
-const RATINGS: Rating[] = ['baik', 'netral', 'buruk'];
+const RATINGS: Rating[] = ['baik', 'buruk'];
 
 function timeOf(ms: number): string {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-export function ActivityCard({ activity, onRate, onDelete }: Props) {
+export function ActivityCard({ activity, onRate, onEdit, onDelete }: Props) {
   const theme = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -55,6 +56,14 @@ export function ActivityCard({ activity, onRate, onDelete }: Props) {
               />
             }
           >
+            <Menu.Item
+              leadingIcon="pencil-outline"
+              title="Edit"
+              onPress={() => {
+                setMenuOpen(false);
+                onEdit();
+              }}
+            />
             <Menu.Item
               leadingIcon="delete-outline"
               title="Hapus"

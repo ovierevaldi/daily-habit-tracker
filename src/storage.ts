@@ -8,7 +8,11 @@ export async function loadActivities(): Promise<Activity[]> {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as Activity[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    // Versi lama punya penilaian 'netral'; sekarang dianggap belum dinilai.
+    return (parsed as Activity[]).map((a) =>
+      a.rating === 'baik' || a.rating === 'buruk' ? a : { ...a, rating: null },
+    );
   } catch {
     return [];
   }

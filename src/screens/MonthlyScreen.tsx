@@ -108,7 +108,7 @@ export function MonthlyScreen() {
                     <>
                       <RatingBar percent={w.summary.percent} />
                       <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                        Baik {w.summary.percent.baik}% · Netral {w.summary.percent.netral}% · Buruk{' '}
+                        Baik {w.summary.percent.baik}% · Buruk{' '}
                         {w.summary.percent.buruk}%
                       </Text>
                     </>

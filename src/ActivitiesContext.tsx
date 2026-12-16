@@ -6,6 +6,7 @@ interface ActivitiesValue {
   activities: Activity[];
   loaded: boolean;
   addActivity: (input: { name: string; date: string; note: string }) => void;
+  updateActivity: (id: string, input: { name: string; date: string; note: string }) => void;
   rateActivity: (id: string, rating: Rating) => void;
   removeActivity: (id: string) => void;
 }
@@ -41,6 +42,12 @@ export function ActivitiesProvider({ children }: { children: React.ReactNode }) 
     ]);
   }, []);
 
+  const updateActivity = useCallback<ActivitiesValue['updateActivity']>((id, { name, date, note }) => {
+    setActivities((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, name: name.trim(), date, note: note.trim() } : a)),
+    );
+  }, []);
+
   const rateActivity = useCallback((id: string, rating: Rating) => {
     setActivities((prev) => prev.map((a) => (a.id === id ? { ...a, rating } : a)));
   }, []);
@@ -50,8 +57,8 @@ export function ActivitiesProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const value = useMemo(
-    () => ({ activities, loaded, addActivity, rateActivity, removeActivity }),
-    [activities, loaded, addActivity, rateActivity, removeActivity],
+    () => ({ activities, loaded, addActivity, updateActivity, rateActivity, removeActivity }),
+    [activities, loaded, addActivity, updateActivity, rateActivity, removeActivity],
   );
 
   return <ActivitiesContext.Provider value={value}>{children}</ActivitiesContext.Provider>;

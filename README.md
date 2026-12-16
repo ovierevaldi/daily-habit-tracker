@@ -4,7 +4,7 @@ Aplikasi pencatat kegiatan harian berbasis **Expo (React Native) + TypeScript + 
 
 ## Fitur
 
-- **Hari ini**: daftar kegiatan hari ini, penilaian Baik / Netral / Buruk lewat `SegmentedButtons`, ringkasan penilaian, dan hapus kegiatan lewat menu ⋮.
+- **Hari ini**: daftar kegiatan hari ini, penilaian Baik / Buruk lewat `SegmentedButtons`, ringkasan penilaian, serta edit dan hapus kegiatan lewat menu ⋮.
 - **Tambah kegiatan** (modal): nama kegiatan, lalu bagian lipat **Detail** (tertutup secara default) berisi tanggal dan catatan. Kegiatan baru disimpan sebagai "Belum dinilai".
 - **Ringkasan bulanan**: kesimpulan bulan (persentase Baik + Baik / Cukup / Perlu perbaikan) dan daftar **per minggu**. Minggu dihitung Senin–Minggu dan tidak melewati batas bulan (mis. Desember 2026: 1–6, 7–13, 14–20, 21–27, 28–31).
 - Data tersimpan lokal di perangkat dengan AsyncStorage.
@@ -13,8 +13,8 @@ Aplikasi pencatat kegiatan harian berbasis **Expo (React Native) + TypeScript + 
 
 Skor = jumlah kegiatan Baik ÷ kegiatan yang sudah dinilai.
 
-- **Baik**: skor ≥ 60% dan Buruk ≤ 20%
-- **Perlu perbaikan**: skor < 40% atau Buruk > 30%
+- **Baik**: skor ≥ 60%
+- **Perlu perbaikan**: skor < 40%
 - Selain itu **Cukup**
 
 Ambang ini ada di `src/summary.ts` dan bisa diubah.

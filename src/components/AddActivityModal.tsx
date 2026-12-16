@@ -7,26 +7,29 @@ interface Props {
   visible: boolean;
   /** Tanggal awal kegiatan baru, 'YYYY-MM-DD' (default hari ini). */
   initialDate?: string;
+  /** Isi awal saat mengedit kegiatan yang sudah ada. Kosong = tambah kegiatan baru. */
+  editing?: { name: string; date: string; note: string } | null;
   onDismiss: () => void;
   onSave: (input: { name: string; date: string; note: string }) => void;
 }
 
-export function AddActivityModal({ visible, initialDate, onDismiss, onSave }: Props) {
+export function AddActivityModal({ visible, initialDate, editing, onDismiss, onSave }: Props) {
   const theme = useTheme();
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
   const [date, setDate] = useState(() => toKey(new Date()));
   const [detailOpen, setDetailOpen] = useState(false);
 
-  // Setiap kali modal dibuka: kosongkan isian, tanggal = tanggal yang dipilih, Detail tertutup.
+  // Setiap kali modal dibuka: isi dari kegiatan yang diedit, atau kosongkan untuk kegiatan baru
+  // (tanggal = tanggal yang dipilih). Detail selalu tertutup.
   useEffect(() => {
     if (visible) {
-      setName('');
-      setNote('');
-      setDate(initialDate ?? toKey(new Date()));
+      setName(editing?.name ?? '');
+      setNote(editing?.note ?? '');
+      setDate(editing?.date ?? initialDate ?? toKey(new Date()));
       setDetailOpen(false);
     }
-  }, [visible, initialDate]);
+  }, [visible, initialDate, editing]);
 
   const todayKey = toKey(new Date());
   const canSave = name.trim().length > 0;
@@ -51,7 +54,7 @@ export function AddActivityModal({ visible, initialDate, onDismiss, onSave }: Pr
       >
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <Text variant="headlineSmall" style={styles.title}>
-            Kegiatan baru
+            {editing ? 'Edit kegiatan' : 'Kegiatan baru'}
           </Text>
 
           <TextInput

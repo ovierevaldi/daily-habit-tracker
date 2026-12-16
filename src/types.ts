@@ -1,4 +1,4 @@
-export type Rating = 'baik' | 'netral' | 'buruk';
+export type Rating = 'baik' | 'buruk';
 
 export interface Activity {
   id: string;

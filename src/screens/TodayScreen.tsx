@@ -9,12 +9,13 @@ import { RatingBar } from '../components/RatingBar';
 import { formatLong, fromKey, toKey } from '../date';
 import { summarize } from '../summary';
 import { ratingColors, ratingLabels } from '../theme';
-import type { Rating } from '../types';
+import type { Activity, Rating } from '../types';
 
 export function TodayScreen() {
   const theme = useTheme();
-  const { activities, loaded, addActivity, rateActivity, removeActivity } = useActivities();
+  const { activities, loaded, addActivity, updateActivity, rateActivity, removeActivity } = useActivities();
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Activity | null>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   const todayKey = toKey(new Date());
@@ -58,7 +59,7 @@ export function TodayScreen() {
               </View>
               <RatingBar percent={summary.percent} height={12} />
               <View style={styles.legend}>
-                {(['baik', 'netral', 'buruk'] as Rating[]).map((r) => (
+                {(['baik', 'buruk'] as Rating[]).map((r) => (
                   <View key={r} style={styles.legendItem}>
                     <View style={[styles.dot, { backgroundColor: ratingColors[r].solid }]} />
                     <Text variant="bodyMedium">
@@ -85,6 +86,10 @@ export function TodayScreen() {
                 key={a.id}
                 activity={a}
                 onRate={(r) => rateActivity(a.id, r)}
+                onEdit={() => {
+                  setEditing(a);
+                  setModalOpen(true);
+                }}
                 onDelete={() => removeActivity(a.id)}
               />
             ))
@@ -92,13 +97,18 @@ export function TodayScreen() {
         </ScrollView>
       )}
 
-      <FAB icon="plus" label="Tambah kegiatan" style={styles.fab} onPress={() => setModalOpen(true)} />
+      <FAB icon="plus" label="Tambah kegiatan" style={styles.fab} onPress={() => {
+          setEditing(null);
+          setModalOpen(true);
+        }}
+      />
 
       <AddActivityModal
         visible={modalOpen}
         initialDate={selectedKey}
+        editing={editing}
         onDismiss={() => setModalOpen(false)}
-        onSave={addActivity}
+        onSave={(input) => (editing ? updateActivity(editing.id, input) : addActivity(input))}
       />
 
       <CalendarModal
